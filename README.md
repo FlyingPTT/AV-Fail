@@ -39,8 +39,6 @@ Use the returned tool prediction directly for 40 inputs. The other 260 rows cont
 - [Verification](verify.py) exits with an error on input drift, duplicate tasks, inconsistent lengths, changed deterministic routing or score mismatches. Use separate files for new predictions.
 - This release excludes original model prose, real execution logs, individual human annotations and media. The real-trace study, paired timestamp evaluation, ETL and later ablations are outside this replay. The archived scores do not establish results for new model versions.
 
-Please cite the paper using [CITATION.cff](CITATION.cff).
-
 ## Licensing and attribution
 
 The code and documentation are distributed under the [MIT License](LICENSE).
@@ -48,3 +46,19 @@ The two datasets, [task inputs](data/tasks.jsonl) and [archived decisions](repla
 When reusing the data, credit the authors, link to the source and license, and indicate any changes. Suggested attribution follows.
 
 > AV-Fail controlled benchmark by Bolun Zhang and Canjun Yang, https://github.com/FlyingPTT/AV-Fail, licensed under CC BY 4.0.
+
+## Citation
+
+If you find AV-Fail useful in your research, please consider citing our paper.
+
+```bibtex
+@inproceedings{zhang2027avfail,
+  title     = {{Where Did the Agent Go Wrong? Localizing---and Fixing---Failure Steps in Multi-Step Video-Editing Agent Traces}},
+  author    = {Zhang, Bolun and Yang, Canjun},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2027},
+  url       = {https://openreview.net/forum?id=tymz0c9DV6}
+}
+```
+
+Citation metadata is also available in [CITATION.cff](CITATION.cff).
