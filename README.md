@@ -3,41 +3,39 @@
 **Where Did the Agent Go Wrong? Localizing—and Fixing—Failure Steps in Multi-Step Video-Editing Agent Traces**  
 Bolun Zhang and Canjun Yang · Zhejiang University · ICLR 2027
 
-Given a video-editing task and a sequence of tool calls, identify the first faulty step or return `-1` for a clean trace. This package covers the controlled video-editing benchmark. It runs offline with Python 3.12 and the standard library.
+[Paper](https://openreview.net/forum?id=tymz0c9DV6) · [Replay guide](REPRODUCE.md) · [Task inputs](data/tasks.jsonl) · [Archived decisions](replay/predictions.csv) · [Citation](#citation)
 
-## Verify the published comparison
+Given a video-editing specification and a sequence of tool calls, **find the first faulty step**. Return its zero-based index or `-1` if the trace is clean. The controlled benchmark covers trim, swap, transition, subtitle and budget faults, plus clean traces.
 
-From the repository root, run
+## Replay the archived comparison
+
+Use Python 3.12 from the repository root. The replay runs offline with the standard library. No media, credentials or model downloads are required.
 
 ```sh
 python3 -B verify.py
 python3 -B -m unittest discover -s controlled -v
 ```
 
-The first command checks file integrity, joins all 300 tasks to 5,700 archived decisions and reruns the deterministic budget check. It then scores the stored predictions. No video, credentials, model downloads or hosted inference are needed.
+The verifier joins 300 tasks to 5,700 archived decisions, checks deterministic routing and scores stored predictions. The table below shows the original **two-judge** comparison for Claude and Gemini.
 
-| Original two-judge comparison | Correct / valid | Accuracy |
+| Method | Correct / valid | Accuracy |
 | --- | ---: | ---: |
 | Base | 464 / 599 | 0.775 |
 | Trace-State Prompting (TSP) | 523 / 600 | 0.872 |
 
-One Base response was unavailable. On shared valid pairs, TSP corrects 82 errors and introduces 24. The budget tool fires on 40 tasks across both judges. See [scoring and denominators](replay/README.md) for the five-judge baseline, per-fault scores, alternative methods and paired tests.
+One Base response was unavailable. Across the 599 shared valid task–judge pairs, TSP corrected 82 errors and introduced 24. The deterministic budget tool handled 40 tasks for each of the two judges.
 
-## Try a judge
+See [scoring and denominators](replay/README.md) for the separate five-judge baseline, alternative methods, per-fault scores and paired tests.
 
-```sh
-mkdir -p outputs
-python3 -B -m controlled.cli prompts data/tasks.jsonl --condition tsp > outputs/tsp.jsonl
-```
+## Work with the benchmark
 
-Use the returned tool prediction directly for 40 inputs. The other 260 rows contain messages for a separate judge. The [controlled track guide](controlled/README.md) covers the original Chinese prompts, parsing, planning, fault injection and historical implementation details. Fresh model runs can differ from the archive.
+- **Inspect a task.** Read [tasks.jsonl](data/tasks.jsonl). Each row contains a synthetic task ID, editing specification and trace. Preserve UTF-8 and JSON field order for prompt reproduction.
+- **Prepare judge inputs.** Follow the [prompt export walkthrough](REPRODUCE.md#export-prompts). Keep labels and stored predictions out of judge inputs. Save new outputs separately.
+- **Construct examples.** The [controlled track guide](controlled/README.md) documents planning, fault injection, the original Chinese prompts, parsing and implementation details.
 
-## Design and scope
+## Scope
 
-- [Task inputs](data/tasks.jsonl) contain only a synthetic task ID, editing specification and tool trace. Keep the original order of fields for prompt reproduction. Step indices start at zero.
-- [Frozen panel](replay/predictions.csv) stores labels and numeric predictions separately. Keep this file out of judge inputs. The same task recurs across judges and methods.
-- [Verification](verify.py) exits with an error on input drift, duplicate tasks, inconsistent lengths, changed deterministic routing or score mismatches. Use separate files for new predictions.
-- This release excludes original model prose, real execution logs, individual human annotations and media. The real-trace study, paired timestamp evaluation, ETL and later ablations are outside this replay. The archived scores do not establish results for new model versions.
+This package covers the controlled benchmark. It excludes raw model responses, real execution logs, individual human annotations and media. The real-trace study, paired timestamp evaluation, ETL and later ablations fall outside this replay. New model runs can differ from the archive.
 
 ## Licensing and attribution
 
